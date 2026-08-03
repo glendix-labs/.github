@@ -79,30 +79,76 @@ npx create-mendix-widget-gleam my_widget
 
 ## 💎 Why Gleam?
 
+Mendix pluggable widgets are React components written in JavaScript or
+TypeScript, and TypeScript is a meaningful improvement over plain JavaScript.
+Gleam's advantage is not that those languages lack useful features; it is that
+Gleam makes a smaller, safer set of defaults mandatory while still compiling to
+JavaScript and interoperating with the existing ecosystem.
+
 <table>
 <tr>
-<th width="30%"></th>
-<th width="35%">JavaScript / TypeScript</th>
-<th width="35%">Gleam ✨</th>
+<th width="19%">Concern</th>
+<th width="25%">JavaScript</th>
+<th width="27%">TypeScript (<code>strict</code>)</th>
+<th width="29%">Gleam ✨</th>
 </tr>
 <tr>
-<td><strong>Type safety</strong></td>
-<td>Runtime errors possible</td>
-<td>✅ Compile-time guarantees</td>
+<td><strong>Static checking</strong></td>
+<td>The language is dynamic and weakly typed; without separate analysis tooling, incompatible value use is discovered at runtime.</td>
+<td>Broad compile-time checking, but types are erased. <code>any</code>, assertions, and documented unsound cases can bypass the checker.</td>
+<td>Full static checking is mandatory. There is no TypeScript-style unchecked <code>any</code> escape hatch; JavaScript externals must declare types, though their implementations remain trusted.</td>
 </tr>
 <tr>
-<td><strong><code>null</code> / <code>undefined</code></strong></td>
-<td>Anywhere, anytime</td>
-<td>✅ Explicit with <code>Option</code> type</td>
+<td><strong>Missing values</strong></td>
+<td><code>null</code> and <code>undefined</code> are runtime values; accessing a property on either throws.</td>
+<td><code>strictNullChecks</code> distinguishes them, but <code>!</code> and type assertions can remove the check without runtime validation.</td>
+<td>Ordinary types do not implicitly admit <code>null</code>. Absence is modeled explicitly, for example as <code>Option(value)</code> with <code>Some</code> or <code>None</code>.</td>
 </tr>
 <tr>
-<td><strong>Pattern matching</strong></td>
-<td>Limited</td>
-<td>✅ Exhaustive pattern matching</td>
+<td><strong>UI state models</strong></td>
+<td>Tagged objects and <code>switch</code> are possible, but the language does not check that every state is handled.</td>
+<td>Discriminated unions support exhaustive checks with an explicit <code>never</code> or return-type pattern.</td>
+<td>Custom types and <code>case</code> are built in, and the compiler checks that pattern matching covers every variant.</td>
 </tr>
 <tr>
-<td><strong>Immutability</strong></td>
-<td>Manual discipline</td>
-<td>✅ Built-in by default</td>
+<td><strong>Expected failures</strong></td>
+<td>Exceptions, rejected promises, or ad hoc sentinel values; a function signature does not require callers to handle them.</td>
+<td>Tagged unions can model failures, but thrown exceptions remain unchecked by a function's return type.</td>
+<td>Built-in <code>Result(value, error)</code> makes expected success and failure explicit data that can be composed or pattern matched.</td>
+</tr>
+<tr>
+<td><strong>Mutation</strong></td>
+<td><code>const</code> prevents rebinding, not mutation of objects or arrays.</td>
+<td><code>readonly</code> adds compile-time intent, but it does not provide deep or runtime immutability and can change through aliasing.</td>
+<td>Bindings and core data structures are immutable; updates produce new records, lists, or dictionaries.</td>
+</tr>
+<tr>
+<td><strong>JavaScript ecosystem</strong></td>
+<td>Direct access to Mendix, React, browser, and npm APIs.</td>
+<td>Emits JavaScript and uses the same ecosystem, but type annotations do not validate runtime input.</td>
+<td>Compiles to JavaScript ES modules and calls JavaScript through typed externals. The unchecked implementation is isolated at that boundary.</td>
 </tr>
 </table>
+
+### The practical difference for Mendix widgets
+
+Pluggable widgets sit on dynamic JavaScript APIs, but their own state is usually
+finite: loading, ready, empty, invalid, or failed. Gleam lets the JavaScript
+boundary stay small while the widget core uses types that do not silently admit
+JavaScript nulls, domain-specific custom types, exhaustive state transitions,
+typed failures, and immutable updates. When the model changes, the compiler
+points to the branches that must change with it.
+
+TypeScript remains an excellent choice for gradually migrating an existing
+codebase or for widgets that mainly orchestrate JavaScript libraries. But for a
+new or state-heavy widget — where making invalid states harder to represent and
+keeping refactors compiler-guided matter more than unrestricted JavaScript
+flexibility — Gleam is the stronger default.
+
+<p><sub>
+<strong>Official references:</strong>
+Mendix on <a href="https://docs.mendix.com/apidocs-mxsdk/apidocs/pluggable-widgets/">pluggable widget components</a>;
+MDN on <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures">JavaScript's type system</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/const"><code>const</code></a>;
+TypeScript on <a href="https://www.typescriptlang.org/tsconfig/strict"><code>strict</code></a>, <a href="https://www.typescriptlang.org/docs/handbook/2/basic-types.html#erased-types">erased types</a>, <a href="https://www.typescriptlang.org/docs/handbook/type-compatibility#a-note-on-soundness">soundness</a>, <a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#null-and-undefined">null checking</a>, <a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html#exhaustiveness-checking">exhaustiveness</a>, and <a href="https://www.typescriptlang.org/docs/handbook/2/objects.html#readonly-properties"><code>readonly</code></a>;
+Gleam on <a href="https://tour.gleam.run/basics/type-checking/">full type checking</a>, <a href="https://hexdocs.pm/gleam_stdlib/gleam/option.html"><code>Option</code></a>, <a href="https://gleam.run/documentation/conventions-patterns-and-anti-patterns/#match-all-variants">exhaustive pattern matching</a>, <a href="https://tour.gleam.run/data-types/results/"><code>Result</code></a>, <a href="https://tour.gleam.run/data-types/record-updates/">immutability</a>, and <a href="https://gleam.run/documentation/externals/">JavaScript externals</a>.
+</sub></p>
