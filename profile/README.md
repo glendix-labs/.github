@@ -7,7 +7,7 @@
 [![Gleam](https://img.shields.io/badge/Gleam-ffaff3?style=for-the-badge&logo=gleam&logoColor=1e1e30)](https://gleam.run)
 [![Mendix](https://img.shields.io/badge/Mendix-0595db?style=for-the-badge&logo=mendix&logoColor=white)](https://www.mendix.com)
 [![React](https://img.shields.io/badge/React_19-23272f?style=for-the-badge&logo=react&logoColor=58c4dc)](https://react.dev)
-[![License](https://img.shields.io/badge/License-BlueOak_1.0.0-2563eb?style=for-the-badge)](https://blueoakcouncil.org/license/1.0.0)
+[![License](https://img.shields.io/badge/License-MIT-2563eb?style=for-the-badge)](https://opensource.org/license/mit)
 
 <br/>
 
